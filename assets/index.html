@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投影片工作室 — 教會聖經與詩歌簡報</title>
+<script src="/js/pptxgen.bundle.js"></script>
+<script src="/js/html2canvas.min.js"></script>
+<script src="/js/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:#f3f4f6;color:#1f2937;min-height:100vh;display:flex;flex-direction:column}
+.topbar{min-height:62px;background:#fff;border-bottom:1px solid #e5e7eb;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:36px;height:36px;border-radius:8px;background:#243447;color:#f5d08a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:-0.5px}
+.brand h1{font-size:16px;font-weight:700;color:#111827;line-height:1.2}
+.brand p{font-size:12px;color:#6b7280}
+.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sep-v{width:1px;height:22px;background:#e5e7eb;margin:0 3px}
+.btn{padding:7px 12px;border-radius:6px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.15s;white-space:nowrap}
+.btn:hover{background:#f9fafb;border-color:#9ca3af}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:#243447;color:#fff;border-color:#243447}
+.btn.primary:hover{background:#1b2838}
+.btn.accent{background:#8b5e34;color:#fff;border-color:#8b5e34}
+.btn.accent:hover{background:#734c29}
+.btn.danger{color:#b91c1c;border-color:#fecaca}
+.btn.danger:hover{background:#fef2f2}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btn.full{width:100%}
+.main{flex:1;display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px 20px;max-width:1540px;width:100%;margin:0 auto;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#e5e7eb;padding:3px;border-radius:9px;gap:3px}
+.tab-btn{border:0;background:transparent;padding:8px 4px;border-radius:7px;font-size:12px;font-weight:700;color:#4b5563;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px}
+.tab-btn:hover{color:#111827}
+.tab-btn.active{background:#fff;color:#243447;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab-pane{display:none;flex-direction:column;gap:14px}
+.tab-pane.active{display:flex}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:15px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-title{font-size:13.5px;font-weight:700;color:#111827;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.field{margin-bottom:11px}
+.field:last-child{margin-bottom:0}
+.field-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
+.badge{background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.badge.warm{background:#fef3c7;color:#92400e}
+textarea,select,input[type=text],input[type=url],input[type=number]{width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 9px;font-size:13px;color:#1f2937;background:#fff;outline:none}
+textarea:focus,select:focus,input[type=text]:focus,input[type=url]:focus,input[type=number]:focus{border-color:#243447}
+textarea{min-height:92px;resize:vertical;line-height:1.48}
+.hint{font-size:11px;color:#6b7280;margin-top:4px;line-height:1.4}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-3{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:7px}
+.inline-row{display:flex;gap:6px;align-items:center}
+.inline-row input{flex:1;min-width:0}
+.color-box{display:flex;align-items:center;gap:6px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;background:#fff}
+.color-box input[type=color]{width:22px;height:22px;border:0;background:none;cursor:pointer;padding:0}
+.color-box span{font-size:12px;color:#4b5563;font-family:monospace}
+input[type=range]{width:100%;accent-color:#243447}
+.check-row{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:#374151;margin-top:4px}
+.check-row label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.upload-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border:1px dashed #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:12px;font-weight:600;cursor:pointer}
+.upload-btn:hover{border-color:#243447;background:#f1f5f9}
+.preview-box{border:1px solid #e5e7eb;background:#f9fafb;border-radius:7px;padding:10px;max-height:185px;overflow-y:auto;font-size:12.5px;line-height:1.55;color:#1f2937;white-space:pre-wrap}
+.search-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto}
+.search-item{border:1px solid #e5e7eb;background:#fff;border-radius:6px;padding:7px 9px;cursor:pointer;transition:.12s;font-size:12px;line-height:1.4}
+.search-item:hover{border-color:#243447;background:#f8fafc}
+.search-item strong{color:#243447;display:block;margin-bottom:2px}
+.saved-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto}
+.saved-item{border:1px solid #e5e7eb;border-radius:7px;padding:9px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.saved-head{display:flex;align-items:center;gap:8px}
+.saved-swatch{width:28px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.15);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.saved-title{font-size:12.5px;font-weight:700;color:#111827;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-meta{font-size:11px;color:#9ca3af}
+.saved-actions{display:flex;gap:6px}
+.workspace{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ws-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ws-title{font-size:14px;font-weight:700;color:#111827;display:flex;align-items:center;gap:8px}
+.ws-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#6b7280;flex-wrap:wrap}
+.fname-wrap{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#4b5563}
+.fname-wrap input{width:140px;padding:4px 8px;font-size:12px}
+.status-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#fef3c7;color:#b45309}
+.status-pill.saved{background:#d1fae5;color:#047857}
+.preview-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.stage-wrap{position:relative;width:100%}
+.stage-wrap::before,.stage-wrap::after{content:'';position:absolute;bottom:6px;width:44%;height:12px;z-index:0;box-shadow:0 12px 16px rgba(0,0,0,.18)}
+.stage-wrap::before{left:14px;transform:rotate(-1.5deg)}
+.stage-wrap::after{right:14px;transform:rotate(1.5deg)}
+.stage{position:relative;z-index:1;width:100%;aspect-ratio:16/9;border-radius:4px;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 36px rgba(139,115,85,.08),0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;padding:6% 7%;text-align:center;overflow:hidden;word-break:break-word;white-space:pre-wrap;line-height:1.38}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:1;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.2;display:none}
+.scrim{position:absolute;inset:0;pointer-events:none;z-index:2;background:#000;opacity:0;display:none}
+.txt-layer{position:relative;z-index:3;width:100%}
+.txt-layer.shadowed{text-shadow:0 2px 12px rgba(0,0,0,.78),0 1px 3px rgba(0,0,0,.9)}
+.bg-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.bg-pick{border:2px solid #e5e7eb;border-radius:6px;overflow:hidden;cursor:pointer;background:#111;padding:0;transition:.15s;text-align:center}
+.bg-pick:hover{border-color:#243447;transform:translateY(-1px)}
+.bg-pick img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.bg-pick span{display:block;font-size:10px;font-weight:600;color:#374151;background:#fff;padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9ca3af;margin-top:10px}
+.strip-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:13px 15px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.strip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700;color:#111827}
+.strip-head span{font-size:11px;font-weight:400;color:#9ca3af}
+.thumbs{display:flex;gap:11px;overflow-x:auto;padding-bottom:4px}
+.thumb-item{flex:0 0 124px;cursor:pointer}
+.thumb-box{width:124px;aspect-ratio:16/9;border-radius:6px;border:2px solid #e5e7eb;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.5px;line-height:1.25;overflow:hidden;word-break:break-word;white-space:pre-wrap;transition:.15s}
+.thumb-item.active .thumb-box{border-color:#243447;box-shadow:0 0 0 2px rgba(36,52,71,.16)}
+.thumb-meta{display:flex;justify-content:space-between;font-size:10px;margin-top:4px;color:#6b7280}
+.thumb-meta .un{color:#d97706}
+.thumb-meta .ok{color:#059669}
+.thumb-add{flex:0 0 124px;aspect-ratio:16/9;border:1px dashed #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.thumb-add:hover{border-color:#243447;background:#f1f5f9}
+.msg-bar{font-size:12px;color:#4b5563;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* Fullscreen Presenter Overlay */
+.present-overlay{position:fixed;inset:0;z-index:100;background:#000;display:none;align-items:center;justify-content:center}
+.present-overlay.open{display:flex}
+.present-stage{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;position:relative;display:flex;align-items:center;justify-content:center;padding:5% 7%;text-align:center;overflow:hidden;word-break:break-word;white-space:pre-wrap;line-height:1.38}
+.present-hud{position:fixed;bottom:16px;right:20px;z-index:105;background:rgba(0,0,0,.55);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;display:flex;align-items:center;gap:10px;opacity:.35;transition:.2s}
+.present-hud:hover{opacity:1}
+.present-hud button{background:rgba(255,255,255,.15);border:0;color:#fff;padding:3px 9px;border-radius:4px;cursor:pointer;font-size:12px}
+@media(max-width:980px){.main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">P</div>
+    <div>
+      <h1>投影片工作室</h1>
+      <p>教會聖經・詩歌即時製作 PPTX 與 PDF（本機獨立版）</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnAddTop">+ 新增頁</button>
+    <button class="btn" id="btnDup">複製</button>
+    <button class="btn" id="btnMoveL" title="往前移動">←</button>
+    <button class="btn" id="btnMoveR" title="往後移動">→</button>
+    <button class="btn danger" id="btnDel">刪除</button>
+    <div class="sep-v"></div>
+    <button class="btn" id="btnPresent" title="全螢幕放映 (方向鍵切換)">▶ 全螢幕放映</button>
+    <button class="btn" id="btnSave">儲存目前頁</button>
+    <div class="sep-v"></div>
+    <button class="btn primary" id="btnPpt">輸出 PPTX</button>
+    <button class="btn accent" id="btnPdf">輸出 PDF</button>
+    <button class="btn" id="btnQuit" title="關閉本機程式">關閉</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="edit">樣式編輯</button>
+      <button class="tab-btn" data-tab="bible">聖經經文</button>
+      <button class="tab-btn" data-tab="hymn">教會詩歌</button>
+      <button class="tab-btn" data-tab="saved">已存庫</button>
+    </div>
+
+    <!-- TAB 1: STYLE & TEXT EDITOR -->
+    <div class="tab-pane active" id="pane-edit">
+      <div class="card">
+        <div class="card-title"><span>T 文字與色彩</span></div>
+        <div class="field">
+          <div class="field-head"><span>投影片文字</span></div>
+          <textarea id="txt" placeholder="輸入投影片文字..."></textarea>
+          <div class="hint">文字會在投影片上水平及垂直置中。</div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>文字大小</span><span class="badge" id="fsv">60 px</span></div>
+          <input id="fs" type="range" min="16" max="110" value="60">
+        </div>
+        <div class="row-2 field">
+          <div>
+            <div class="field-head"><span>背景色</span></div>
+            <div class="color-box"><input id="bg" type="color" value="#faf6ee"><span id="bgv">#FAF6EE</span></div>
+          </div>
+          <div>
+            <div class="field-head"><span>文字色</span></div>
+            <div class="color-box"><input id="tc" type="color" value="#5c4028"><span id="tcv">#5C4028</span></div>
+          </div>
+        </div>
+        <button class="btn sm full" id="btnApplyColorAll">將目前配色套用至全部投影片</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>背景圖片與浮水印</span></div>
+        <div class="field">
+          <div class="field-head"><span>內建教會背景圖（一鍵套用・離線）</span></div>
+          <div class="bg-gallery" id="bgGallery">
+            <button type="button" class="bg-pick" data-bg="/bg/sunrise.jpg" data-tc="#ffffff" data-dim="35" data-shadow="1"><img src="/bg/sunrise.jpg" alt="晨曦雲海"><span>晨曦雲海</span></button>
+            <button type="button" class="bg-pick" data-bg="/bg/pastures.jpg" data-tc="#ffffff" data-dim="40" data-shadow="1"><img src="/bg/pastures.jpg" alt="青草溪水"><span>青草溪水</span></button>
+            <button type="button" class="bg-pick" data-bg="/bg/starry.jpg" data-tc="#fef3c7" data-dim="20" data-shadow="1"><img src="/bg/starry.jpg" alt="星空恩典"><span>星空恩典</span></button>
+            <button type="button" class="bg-pick" data-bg="/bg/sanctuary.jpg" data-tc="#fef3c7" data-dim="30" data-shadow="1"><img src="/bg/sanctuary.jpg" alt="聖殿暖光"><span>聖殿暖光</span></button>
+            <button type="button" class="bg-pick" data-bg="/bg/ocean.jpg" data-tc="#ffffff" data-dim="35" data-shadow="1"><img src="/bg/ocean.jpg" alt="寧靜晚霞"><span>寧靜晚霞</span></button>
+            <button type="button" class="bg-pick" data-bg="/bg/linen.jpg" data-tc="#4a3420" data-dim="0" data-shadow="0"><img src="/bg/linen.jpg" alt="典雅米金"><span>典雅米金</span></button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="upload-btn" for="wmFile" id="wmLabel">上傳自訂背景圖片 (JPG / PNG / WebP)</label>
+          <input id="wmFile" type="file" accept="image/*" style="display:none">
+          <div class="hint">上傳後自動設為滿版背景＋壓暗遮罩，亦可調低透明度當浮水印。</div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>顯示方式</span></div>
+          <select id="wmMode">
+            <option value="cover">填滿背景 (Cover)</option>
+            <option value="contain">置中適應 (Contain)</option>
+            <option value="scale">自訂縮放</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>縮放比例</span><span class="badge" id="wmScaleV">100%</span></div>
+          <input id="wmScale" type="range" min="10" max="250" value="100">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>圖片透明度</span><span class="badge" id="wmOpV">20%</span></div>
+          <input id="wmOp" type="range" min="5" max="100" value="20">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>背景壓暗遮罩（讓文字更清晰）</span><span class="badge" id="wmDimV">0%</span></div>
+          <input id="wmDim" type="range" min="0" max="85" value="0">
+        </div>
+        <div class="field">
+          <div class="check-row">
+            <label><input type="checkbox" id="txtShadow"> 開啟文字立體陰影（適合相片背景）</label>
+          </div>
+        </div>
+        <div class="row-2">
+          <button class="btn sm" id="btnWmAll">套用背景至全部頁</button>
+          <button class="btn sm danger" id="btnClr">× 清除背景圖</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>預設範本</span></div>
+        <div class="field">
+          <div class="field-head"><span>選擇三頁範本</span></div>
+          <select id="tplSel">
+            <option value="church_warm">教會 · 暖金典雅</option>
+            <option value="church_deep">教會 · 沉穩藍金</option>
+            <option value="school_clean">學校 · 清新紙本</option>
+            <option value="school_chalk">學校 · 黑板粉筆</option>
+          </select>
+        </div>
+        <button class="btn primary full" id="btnTpl">套用範本</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: BIBLE LOOKUP -->
+    <div class="tab-pane" id="pane-bible">
+      <div class="card">
+        <div class="card-title">
+          <span>聖經經文查詢</span>
+          <span class="badge warm">內建離線和合本</span>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>快速查詢（章節或關鍵字）</span></div>
+          <div class="inline-row">
+            <input type="text" id="bibleQuick" placeholder="例：詩篇 23:1-6、約 3:16 或 耶和華是我的牧者">
+            <button class="btn primary sm" id="btnBibleQuick">查詢</button>
+          </div>
+          <div class="hint">支援中英文簡稱（如 太 5:1-12、羅 8:28-39），或直接輸入關鍵字搜尋。</div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>或選擇書卷・章・節</span></div>
+          <div class="row-3">
+            <select id="bibleBook"></select>
+            <input type="number" id="bibleChap" min="1" value="23" title="章">
+            <input type="text" id="bibleSec" value="1-6" placeholder="1-6 或空白">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>譯本來源</span></div>
+          <div class="inline-row">
+            <select id="bibleVer"></select>
+            <button class="btn sm" id="btnBibleLoad">載入經文</button>
+          </div>
+        </div>
+        <div class="field" id="bibleSearchWrap" style="display:none">
+          <div class="field-head"><span>關鍵字搜尋結果（點擊選取）</span><span class="badge" id="bibleSearchCnt">0</span></div>
+          <div class="search-list" id="bibleSearchList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>經文預覽與自動分頁</span>
+          <span class="badge" id="bibleVerseBadge">尚未載入</span>
+        </div>
+        <div class="field">
+          <div class="preview-box" id="biblePreview">請查詢或載入經文，系統會自動套用目前投影片風格並分頁。</div>
+        </div>
+        <div class="row-2 field">
+          <div>
+            <div class="field-head"><span>每頁顯示節數</span></div>
+            <select id="biblePerSlide">
+              <option value="1">每頁 1 節（字體最大）</option>
+              <option value="2" selected>每頁 2 節（推薦）</option>
+              <option value="3">每頁 3 節</option>
+              <option value="4">每頁 4 節</option>
+              <option value="auto">依字數自動分頁</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-head"><span>投影片字體</span></div>
+            <input type="number" id="bibleFs" min="20" max="80" value="38">
+          </div>
+        </div>
+        <div class="field">
+          <div class="check-row">
+            <label><input type="checkbox" id="bibleShowRef" checked> 顯示出處標題</label>
+            <label><input type="checkbox" id="bibleShowNum" checked> 顯示節號</label>
+            <label><input type="checkbox" id="bibleCover"> 加入封面標題頁</label>
+          </div>
+        </div>
+        <div class="row-2">
+          <button class="btn primary" id="btnBibleInsert">插入投影片</button>
+          <button class="btn accent" id="btnBibleReplace">取代全部頁</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CHURCH HYMNBOOK (1,250 HYMNS) & URL SCRAPER -->
+    <div class="tab-pane" id="pane-hymn">
+      <div class="card">
+        <div class="card-title">
+          <span>教會詩歌庫即時搜尋</span>
+          <span class="badge warm" id="hymnTotalBadge">1,250 首離線</span>
+        </div>
+        <div class="field">
+          <div class="row-2">
+            <select id="hymnVol">
+              <option value="all">全部冊別</option>
+            </select>
+            <input type="text" id="hymnQuery" placeholder="編號/舊號/歌名/歌詞...">
+          </div>
+          <div class="hint">例：S1-271、H11-001、L-01、271、捨己、放下自己</div>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <span>搜尋結果（點擊載入）</span>
+            <span class="badge" id="hymnHitBadge">載入中...</span>
+          </div>
+          <div class="search-list" id="hymnResultList" style="max-height:200px"></div>
+        </div>
+        <details style="margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px">
+          <summary style="font-size:12px;font-weight:600;color:#4b5563;cursor:pointer">＋ 從其他網頁網址抓取歌詞（選用）</summary>
+          <div class="field" style="margin-top:8px">
+            <div class="inline-row">
+              <input type="url" id="hymnUrl" placeholder="貼上網頁網址 https://...">
+              <button class="btn sm" id="btnFetchUrl">抓取</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>歌詞編輯與智慧分頁</span>
+          <span class="badge" id="hymnCodeBadge" style="display:none"></span>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>詩歌名稱（可自行微調）</span></div>
+          <input type="text" id="hymnTitle" placeholder="點上方搜尋結果載入，或自行輸入...">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>歌詞內容</span></div>
+          <textarea id="hymnText" style="min-height:140px" placeholder="點選上方教會詩歌立即填入歌詞，亦可直接貼上自訂歌詞..."></textarea>
+        </div>
+        <div class="row-2 field">
+          <div>
+            <div class="field-head"><span>分頁方式</span></div>
+            <select id="hymnSplit">
+              <option value="smart4" selected>智慧依節分頁（每頁最多 4 行・推薦）</option>
+              <option value="smart3">智慧依節分頁（每頁最多 3 行）</option>
+              <option value="smart2">智慧依節分頁（每頁最多 2 行・大字）</option>
+              <option value="fixed2">每頁固定 2 行</option>
+              <option value="fixed4">每頁固定 4 行</option>
+              <option value="blank">依空白行分段（手動貼上用）</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-head"><span>歌詞字體</span></div>
+            <input type="number" id="hymnFs" min="22" max="80" value="44">
+          </div>
+        </div>
+        <div class="field">
+          <div class="check-row">
+            <label><input type="checkbox" id="hymnCleanCaret" checked> 清除節拍標記 (^)</label>
+            <label><input type="checkbox" id="hymnCover" checked> 產生歌名封面頁</label>
+            <label><input type="checkbox" id="hymnHeader"> 每頁頂部顯示歌名</label>
+          </div>
+        </div>
+        <div class="row-2">
+          <button class="btn primary" id="btnHymnInsert">插入投影片</button>
+          <button class="btn accent" id="btnHymnReplace">取代全部頁</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LOCAL SAVED SLIDES & DECK BACKUP -->
+    <div class="tab-pane" id="pane-saved">
+      <div class="card">
+        <div class="card-title"><span>簡報檔備份與開啟</span></div>
+        <div class="row-2">
+          <button class="btn sm" id="btnExportJson">匯出簡報 (.json)</button>
+          <label class="btn sm" for="importJsonFile" style="margin:0;cursor:pointer">開啟簡報 (.json)</label>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none">
+        </div>
+        <div class="hint">系統也會自動將目前工作中的投影片存檔於本機，下次開啟自動恢復。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>已儲存的單頁庫</span>
+          <button class="btn sm" id="btnRefreshSaved">重新整理</button>
+        </div>
+        <div class="saved-list" id="savedList">
+          <div class="hint">尚無已儲存的投影片。</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <div class="ws-head">
+      <div class="ws-title">
+        <span>投影片預覽</span>
+        <span class="status-pill" id="curStatus">● 未儲存變更</span>
+      </div>
+      <div class="ws-meta">
+        <label class="fname-wrap">
+          <span>匯出檔名</span>
+          <input type="text" id="exportName" value="主日崇拜投影片" placeholder="檔名">
+        </label>
+        <span id="pageInfo">第 1 張 / 共 3 張</span>
+      </div>
+    </div>
+
+    <div class="preview-card">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <div class="wm" id="wm"></div>
+          <div class="scrim" id="scrim"></div>
+          <div class="txt-layer" id="txtLayer"></div>
+        </div>
+      </div>
+      <div class="preview-foot">
+        <span>16:9 寬螢幕投影片・本機離線渲染</span>
+        <span>即時預覽 · 文字置中 · 支援方向鍵放映</span>
+      </div>
+    </div>
+
+    <div class="strip-card">
+      <div class="strip-head">投影片列表 <span>點擊縮圖切換頁面</span></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <div class="msg-bar">
+      <span id="msgBar">就緒：可查詢聖經、抓取詩歌網頁、編輯樣式或直接匯出 PPTX / PDF。</span>
+      <span id="dataDirHint" style="font-size:11px;color:#9ca3af"></span>
+    </div>
+  </section>
+</div>
+
+<!-- Fullscreen Presenter -->
+<div class="present-overlay" id="presentOverlay">
+  <div class="present-stage" id="presentStage">
+    <div class="wm" id="presentWm"></div>
+    <div class="scrim" id="presentScrim"></div>
+    <div class="txt-layer" id="presentTxt"></div>
+  </div>
+  <div class="present-hud">
+    <button id="presPrev">◀ 上一頁</button>
+    <span id="presInfo">1 / 1</span>
+    <button id="presNext">下一頁 ▶</button>
+    <button id="presClose">結束 (ESC)</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const txt=$('txt'),fs=$('fs'),fsv=$('fsv'),bg=$('bg'),bgv=$('bgv'),tc=$('tc'),tcv=$('tcv');
+const stage=$('stage'),txtLayer=$('txtLayer'),wm=$('wm'),scrim=$('scrim'),wmFile=$('wmFile'),wmLabel=$('wmLabel');
+const wmMode=$('wmMode'),wmScale=$('wmScale'),wmScaleV=$('wmScaleV'),wmOp=$('wmOp'),wmOpV=$('wmOpV'),wmDim=$('wmDim'),wmDimV=$('wmDimV'),txtShadow=$('txtShadow');
+const thumbs=$('thumbs'),tplSel=$('tplSel'),pageInfo=$('pageInfo'),curStatus=$('curStatus'),msgBar=$('msgBar');
+const exportName=$('exportName');
+
+const TPLS={
+  church_warm:[
+    {text:'主日崇拜\n歡迎蒞臨',fs:60,bg:'#faf6ee',tc:'#5c4028'},
+    {text:'今日經文\n詩篇 23:1\n耶和華是我的牧者，我必不致缺乏。',fs:38,bg:'#faf6ee',tc:'#3d2b1f'},
+    {text:'報告事項\n1. 本週五晚間團契\n2. 下主日愛筵分享',fs:36,bg:'#f4ecdc',tc:'#5c4028'}
+  ],
+  church_deep:[
+    {text:'教會聚會\n同心敬拜',fs:60,bg:'#1e293b',tc:'#f5d08a'},
+    {text:'回應詩歌\n奇異恩典',fs:48,bg:'#1e293b',tc:'#f8fafc'},
+    {text:'祝福禱告\n願主賜福保守各位',fs:42,bg:'#0f172a',tc:'#f5d08a'}
+  ],
+  school_clean:[
+    {text:'課堂簡報\n主題標題',fs:58,bg:'#faf8f3',tc:'#1e3a5f'},
+    {text:'學習重點\n• 重點一\n• 重點二\n• 重點三',fs:38,bg:'#faf8f3',tc:'#1f2937'},
+    {text:'課後練習與問題討論\n歡迎舉手發問',fs:42,bg:'#eef4f8',tc:'#1e3a5f'}
+  ],
+  school_chalk:[
+    {text:'今日課程\n歡迎同學',fs:58,bg:'#264134',tc:'#f7f6f2'},
+    {text:'重點整理\n1. 核心概念\n2. 實例分析',fs:40,bg:'#264134',tc:'#fef08a'},
+    {text:'下課提醒\n請於下週五前繳交作業',fs:40,bg:'#1e352a',tc:'#f7f6f2'}
+  ]
+};
+
+const PRESET_HYMNS={
+  amazing_grace:{
+    title:'奇異恩典',
+    text:`奇異恩典，何等甘甜，\n我罪已得赦免；\n前我失喪，今被尋回，\n瞎眼今得看見。\n\n如此恩典，使我敬畏，\n使我心得安慰；\n初信之時，即蒙恩惠，\n真是何等寶貴！\n\n許多危險，試煉網羅，\n我已安然經過；\n靠主恩典，安全不怕，\n更引導我歸家。\n\n將來禧年，聖徒歡聚，\n恩光愛誼千年；\n喜樂頌讚，在父座前，\n深望那日快現。`
+  },
+  what_a_friend:{
+    title:'耶穌恩友',
+    text:`耶穌是我親愛朋友，\n背負我罪擔我憂；\n何等權利能將萬事，\n帶到主恩座前求！\n\n多少平安屢屢失去，\n多少痛苦白白受，\n皆因未將各樣事情，\n帶到主恩座前求。\n\n或遇試煉或遇引誘，\n或有煩惱壓心頭，\n切莫灰心，切莫喪膽，\n來到主恩座前求。\n\n何處能尋這般良友，\n同擔一切苦與憂？\n主知我心一切軟弱，\n快到主恩座前求。`
+  },
+  holy_holy:{
+    title:'聖哉聖哉聖哉',
+    text:`聖哉，聖哉，聖哉！\n全權全能大主宰！\n清晨我眾歌聲，穿雲上達至尊；\n聖哉，聖哉，聖哉！\n慈悲與全能主宰！\n讚美三一真神，父、子與聖靈。\n\n聖哉，聖哉，聖哉！\n眾聖徒俯伏敬拜，\n各將華麗金冠，獻於玻璃海邊；\n千萬天軍天使，恭敬俯伏主面前，\n昔在今在永在，萬世之主宰。\n\n聖哉，聖哉，聖哉！\n全權全能大主宰！\n海陸天空萬物，同聲頌揚主名；\n聖哉，聖哉，聖哉！\n慈悲與全能主宰！\n讚美三一真神，父、子與聖靈。`
+  },
+  how_great:{
+    title:'你真偉大',
+    text:`主啊我神，我每逢舉目觀看，\n你手所造一切奇妙大工；\n看見星宿，又聽到隆隆雷聲，\n你的大能遍滿了宇宙中。\n\n（副歌）\n我靈歌唱，讚美救主我神，\n你真偉大！何等偉大！\n我靈歌唱，讚美救主我神，\n你真偉大！何等偉大！\n\n當我想到，神竟願差祂兒子，\n降世捨命，我幾乎不領會；\n主在十架，甘願背我的重擔，\n流血捨身，為要赦免我罪。\n\n當主再來，歡呼聲響徹天空，\n何等喜樂，主接我回天家；\n我要跪下，謙恭的崇拜敬奉，\n並要頌揚，神啊你真偉大！`
+  },
+  rock_of_ages:{
+    title:'萬古磐石',
+    text:`萬古磐石為我開，\n容我藏身在主懷；\n願因主流水與血，\n洗我一生諸罪孽，\n使我免受罪刑罰，\n脫離罪惡得清潔。\n\n無論工作何慇勤，\n終日流淚心憂悶，\n仍不能償所欠債，\n惟獨靠主大恩愛；\n兩手空空無代價，\n單單仰望十字架。`
+  }
+};
+
+let slides=TPLS.church_warm.map(t=>({...t,wm:'',wmMode:'contain',wmScale:100,wmOp:20,wmDim:0,txtShadow:false,saved:false}));
+let cur=0;
+let lastBibleData=null;
+let deckSaveTimer=null;
+
+// Keep SSE connection alive so exe exits cleanly when window closes
+let sse=null;
+function connectLifecycle(){
+  try{
+    sse=new EventSource('/api/events');
+    sse.onerror=()=>{};
+  }catch(e){}
+}
+connectLifecycle();
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('pane-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='saved') loadSavedList();
+  };
+});
+
+function setMsg(text){ msgBar.textContent=text; }
+
+function scheduleDeckSave(){
+  clearTimeout(deckSaveTimer);
+  deckSaveTimer=setTimeout(async()=>{
+    try{
+      await fetch('/api/deck',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({cur,exportName:exportName.value,slides})
+      });
+    }catch(e){}
+  },700);
+}
+
+function renderThumbs(){
+  thumbs.innerHTML='';
+  slides.forEach((s,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='thumb-item'+(i===cur?' active':'');
+    wrap.onclick=()=>{cur=i;loadCur();};
+    const box=document.createElement('div');
+    box.className='thumb-box';
+    box.style.background=s.bg;
+    if(s.wm){
+      const dim=(Number(s.wmDim)||0)/100;
+      box.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${s.wm}")`;
+      box.style.backgroundSize='cover';
+      box.style.backgroundPosition='center';
+    }
+    box.style.color=s.tc;
+    if(s.txtShadow) box.style.textShadow='0 1px 3px rgba(0,0,0,.85)';
+    box.textContent=s.text.slice(0,48);
+    const meta=document.createElement('div');
+    meta.className='thumb-meta';
+    meta.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><span class="${s.saved?'ok':'un'}">${s.saved?'已儲存':'未儲存'}</span>`;
+    wrap.appendChild(box);
+    wrap.appendChild(meta);
+    thumbs.appendChild(wrap);
+  });
+  const addBtn=document.createElement('button');
+  addBtn.className='thumb-add';
+  addBtn.textContent='+ 新增投影片';
+  addBtn.onclick=addSlide;
+  thumbs.appendChild(addBtn);
+  pageInfo.textContent=`第 ${cur+1} 張 / 共 ${slides.length} 張`;
+  const isSaved=slides[cur].saved;
+  curStatus.className='status-pill'+(isSaved?' saved':'');
+  curStatus.textContent=isSaved?'● 已儲存':'● 未儲存變更';
+}
+
+function scaleFontPx(basePx, targetEl){
+  const w=targetEl.clientWidth||960;
+  return Math.max(10, Math.round(basePx*(w/960)));
+}
+
+function applySlideToEl(s, stageEl, txtEl, wmEl, scrimEl){
+  txtEl.textContent=s.text;
+  txtEl.classList.toggle('shadowed', !!s.txtShadow);
+  stageEl.style.fontSize=scaleFontPx(s.fs, stageEl)+'px';
+  stageEl.style.background=s.bg;
+  stageEl.style.color=s.tc;
+  wmEl.style.opacity=(s.wmOp/100).toFixed(2);
+  if(s.wm){
+    wmEl.style.display='block';
+    wmEl.style.backgroundImage=`url("${s.wm}")`;
+    wmEl.style.backgroundSize=s.wmMode==='scale'?`${s.wmScale}% auto`:s.wmMode;
+  }else{
+    wmEl.style.display='none';
+    wmEl.style.backgroundImage='none';
+  }
+  const dim=Number(s.wmDim)||0;
+  if(scrimEl){
+    if(s.wm && dim>0){
+      scrimEl.style.display='block';
+      scrimEl.style.opacity=(dim/100).toFixed(2);
+    }else{
+      scrimEl.style.display='none';
+      scrimEl.style.opacity='0';
+    }
+  }
+}
+
+function applyStage(s){
+  applySlideToEl(s, stage, txtLayer, wm, scrim);
+  wmLabel.textContent=s.wm?'已加入背景圖片，點擊更換':'上傳自訂背景圖片 (JPG / PNG / WebP)';
+}
+
+window.addEventListener('resize',()=>{
+  applyStage(slides[cur]);
+  if($('presentOverlay').classList.contains('open')) renderPresent();
+});
+
+function loadCur(){
+  const s=slides[cur];
+  txt.value=s.text;
+  fs.value=s.fs; fsv.textContent=s.fs+' px';
+  bg.value=s.bg; bgv.textContent=s.bg.toUpperCase();
+  tc.value=s.tc; tcv.textContent=s.tc.toUpperCase();
+  wmMode.value=s.wmMode||'contain';
+  wmScale.value=s.wmScale||100; wmScaleV.textContent=(s.wmScale||100)+'%';
+  wmOp.value=s.wmOp??20; wmOpV.textContent=(s.wmOp??20)+'%';
+  wmDim.value=s.wmDim??0; wmDimV.textContent=(s.wmDim??0)+'%';
+  txtShadow.checked=!!s.txtShadow;
+  applyStage(s);
+  renderThumbs();
+}
+
+function sync(){
+  const s=slides[cur];
+  s.text=txt.value;
+  s.fs=+fs.value;
+  s.bg=bg.value;
+  s.tc=tc.value;
+  s.wmMode=wmMode.value;
+  s.wmScale=+wmScale.value;
+  s.wmOp=+wmOp.value;
+  s.wmDim=+wmDim.value;
+  s.txtShadow=txtShadow.checked;
+  s.saved=false;
+  fsv.textContent=s.fs+' px';
+  bgv.textContent=s.bg.toUpperCase();
+  tcv.textContent=s.tc.toUpperCase();
+  wmScaleV.textContent=s.wmScale+'%';
+  wmOpV.textContent=s.wmOp+'%';
+  wmDimV.textContent=s.wmDim+'%';
+  applyStage(s);
+  renderThumbs();
+  scheduleDeckSave();
+}
+[txt,fs,bg,tc,wmMode,wmScale,wmOp,wmDim,txtShadow].forEach(el=>el.addEventListener('input',sync));
+txtShadow.addEventListener('change',sync);
+exportName.addEventListener('input',scheduleDeckSave);
+
+wmFile.onchange=e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const s=slides[cur];
+    const hadWm=!!s.wm;
+    s.wm=r.result;
+    if(!hadWm){
+      s.wmMode='cover';
+      s.wmOp=100;
+      s.wmDim=35;
+      s.txtShadow=true;
+    }
+    s.saved=false;
+    loadCur();
+    scheduleDeckSave();
+    setMsg('已載入自訂背景圖片（已自動套用滿版與壓暗遮罩，可自由微調）。');
+  };
+  r.readAsDataURL(f);
+};
+
+// Built-in 6 church worship backgrounds
+document.querySelectorAll('.bg-pick').forEach(btn=>{
+  btn.onclick=async()=>{
+    const url=btn.dataset.bg;
+    setMsg('正在套用內建教會背景圖...');
+    try{
+      const blob=await fetch(url).then(r=>r.blob());
+      const dataUrl=await new Promise((resolve,reject)=>{
+        const fr=new FileReader();
+        fr.onload=()=>resolve(fr.result);
+        fr.onerror=reject;
+        fr.readAsDataURL(blob);
+      });
+      const s=slides[cur];
+      s.wm=dataUrl;
+      s.wmMode='cover';
+      s.wmOp=100;
+      s.wmDim=Number(btn.dataset.dim)||0;
+      s.txtShadow=btn.dataset.shadow==='1';
+      if(btn.dataset.tc) s.tc=btn.dataset.tc;
+      s.saved=false;
+      loadCur();
+      scheduleDeckSave();
+      setMsg(`已套用內建背景「${btn.textContent.trim()}」，按「套用背景至全部頁」可套用到整份簡報。`);
+    }catch(err){
+      setMsg('套用內建背景失敗：'+err.message);
+    }
+  };
+});
+
+$('btnClr').onclick=()=>{
+  const s=slides[cur];
+  s.wm=''; s.wmDim=0; s.txtShadow=false;
+  wmFile.value='';
+  s.saved=false;
+  loadCur();
+  scheduleDeckSave();
+  setMsg('已清除目前投影片背景圖片。');
+};
+
+$('btnWmAll').onclick=()=>{
+  const curS=slides[cur];
+  slides.forEach(s=>{
+    s.wm=curS.wm; s.wmMode=curS.wmMode; s.wmScale=curS.wmScale; s.wmOp=curS.wmOp;
+    s.wmDim=curS.wmDim; s.txtShadow=curS.txtShadow; s.tc=curS.tc;
+  });
+  renderThumbs();
+  scheduleDeckSave();
+  setMsg('已將目前背景圖片、壓暗遮罩與文字樣式套用至全部 '+slides.length+' 張投影片。');
+};
+
+$('btnApplyColorAll').onclick=()=>{
+  const curS=slides[cur];
+  slides.forEach(s=>{ s.bg=curS.bg; s.tc=curS.tc; });
+  renderThumbs();
+  scheduleDeckSave();
+  setMsg('已將背景與文字配色套用至全部投影片。');
+};
+
+function addSlide(){
+  const b=slides[cur];
+  slides.push({text:'新投影片',fs:b.fs,bg:b.bg,tc:b.tc,wm:b.wm,wmMode:b.wmMode,wmScale:b.wmScale,wmOp:b.wmOp,wmDim:b.wmDim||0,txtShadow:!!b.txtShadow,saved:false});
+  cur=slides.length-1;
+  loadCur();
+  scheduleDeckSave();
+  setMsg(`已新增第 ${slides.length} 張投影片。`);
+}
+$('btnAddTop').onclick=addSlide;
+$('btnDup').onclick=()=>{
+  slides.splice(cur+1,0,{...slides[cur],saved:false});
+  cur++;
+  loadCur();
+  scheduleDeckSave();
+  setMsg('已複製目前投影片。');
+};
+$('btnMoveL').onclick=()=>{
+  if(cur<=0) return;
+  [slides[cur-1],slides[cur]]=[slides[cur],slides[cur-1]];
+  cur--;
+  loadCur();
+  scheduleDeckSave();
+};
+$('btnMoveR').onclick=()=>{
+  if(cur>=slides.length-1) return;
+  [slides[cur+1],slides[cur]]=[slides[cur],slides[cur+1]];
+  cur++;
+  loadCur();
+  scheduleDeckSave();
+};
+$('btnDel').onclick=()=>{
+  if(slides.length<=1) return alert('最少要保留 1 張投影片');
+  slides.splice(cur,1);
+  if(cur>=slides.length) cur=slides.length-1;
+  loadCur();
+  scheduleDeckSave();
+  setMsg('已刪除投影片。');
+};
+
+$('btnTpl').onclick=()=>{
+  const k=tplSel.value;
+  if(!TPLS[k]) return;
+  const curS=slides[cur];
+  slides=TPLS[k].map(t=>({...t,wm:curS.wm,wmMode:curS.wmMode||'contain',wmScale:curS.wmScale||100,wmOp:curS.wmOp??20,wmDim:curS.wmDim||0,txtShadow:!!curS.txtShadow,saved:false}));
+  cur=0;
+  loadCur();
+  scheduleDeckSave();
+  setMsg('已套用三頁範本。');
+};
+
+// Save single slide locally
+$('btnSave').onclick=async()=>{
+  const s=slides[cur];
+  const r=await fetch('/api/save',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:s.text,fontSize:s.fs,bg:s.bg,tc:s.tc})
+  });
+  const j=await r.json();
+  if(j.ok){
+    s.saved=true;
+    renderThumbs();
+    scheduleDeckSave();
+    setMsg(`第 ${cur+1} 張已儲存至本機庫 (#${j.id})。`);
+  }else{
+    setMsg('儲存失敗：'+j.error);
+  }
+};
+
+// Saved slides library
+async function loadSavedList(){
+  const box=$('savedList');
+  try{
+    const r=await fetch('/api/saved');
+    const j=await r.json();
+    if(!j.ok || !j.items || j.items.length===0){
+      box.innerHTML='<div class="hint">尚無已儲存的單頁。請在上方點擊「儲存目前頁」。</div>';
+      return;
+    }
+    box.innerHTML='';
+    j.items.forEach(it=>{
+      const div=document.createElement('div');
+      div.className='saved-item';
+      div.innerHTML=`
+        <div class="saved-head">
+          <div class="saved-swatch" style="background:${it.bg};color:${it.tc}">T</div>
+          <div class="saved-title" title="${it.content.replace(/"/g,'&quot;')}">${it.title}</div>
+        </div>
+        <div class="saved-meta">#${it.id} · ${it.fontSize}px · ${it.createdAt}</div>
+        <div class="saved-actions">
+          <button class="btn sm primary" data-act="ins">插入頁</button>
+          <button class="btn sm" data-act="apply">覆蓋目前頁</button>
+          <button class="btn sm danger" data-act="del">刪除</button>
+        </div>`;
+      div.querySelector('[data-act="ins"]').onclick=()=>{
+        const b=slides[cur];
+        slides.splice(cur+1,0,{text:it.content,fs:it.fontSize,bg:it.bg,tc:it.tc,wm:b.wm,wmMode:b.wmMode,wmScale:b.wmScale,wmOp:b.wmOp,saved:true});
+        cur++;
+        loadCur(); scheduleDeckSave();
+        setMsg(`已插入已儲存頁 #${it.id}。`);
+      };
+      div.querySelector('[data-act="apply"]').onclick=()=>{
+        const b=slides[cur];
+        slides[cur]={...b,text:it.content,fs:it.fontSize,bg:it.bg,tc:it.tc,saved:true};
+        loadCur(); scheduleDeckSave();
+        setMsg(`已載入 #${it.id} 至目前頁。`);
+      };
+      div.querySelector('[data-act="del"]').onclick=async()=>{
+        await fetch('/api/saved?id='+it.id,{method:'DELETE'});
+        loadSavedList();
+        setMsg(`已從本機庫刪除 #${it.id}。`);
+      };
+      box.appendChild(div);
+    });
+  }catch(e){
+    box.innerHTML='<div class="hint">讀取本機儲存庫失敗。</div>';
+  }
+}
+$('btnRefreshSaved').onclick=loadSavedList;
+
+// Export / Import Deck JSON
+$('btnExportJson').onclick=()=>{
+  const blob=new Blob([JSON.stringify({exportName:exportName.value,slides},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(exportName.value.trim()||'slides')+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setMsg('已匯出簡報 JSON 備份檔。');
+};
+$('importJsonFile').onchange=e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const parsed=JSON.parse(r.result);
+      const arr=Array.isArray(parsed)?parsed:parsed.slides;
+      if(!Array.isArray(arr)||arr.length===0) throw new Error('無有效投影片');
+      slides=arr.map(s=>({
+        text:String(s.text||''),
+        fs:Number(s.fs)||40,
+        bg:s.bg||'#faf6ee',
+        tc:s.tc||'#5c4028',
+        wm:s.wm||'',
+        wmMode:s.wmMode||'contain',
+        wmScale:Number(s.wmScale)||100,
+        wmOp:Number(s.wmOp)||20,
+        wmDim:Number(s.wmDim)||0,
+        txtShadow:!!s.txtShadow,
+        saved:!!s.saved
+      }));
+      if(parsed.exportName) exportName.value=parsed.exportName;
+      cur=0;
+      loadCur();
+      scheduleDeckSave();
+      setMsg(`已開啟簡報檔，共 ${slides.length} 張投影片。`);
+    }catch(err){
+      alert('開啟簡報檔失敗：'+err.message);
+    }
+  };
+  r.readAsText(f);
+  e.target.value='';
+};
+
+// ===== BIBLE MODULE =====
+let bibleBooksMeta=[];
+async function initBibleMeta(){
+  try{
+    const r=await fetch('/api/bible/meta');
+    const j=await r.json();
+    if(!j.ok) return;
+    bibleBooksMeta=j.books;
+    const bookSel=$('bibleBook');
+    bookSel.innerHTML='';
+    const ot=document.createElement('optgroup'); ot.label='舊約聖經 (39卷)';
+    const nt=document.createElement('optgroup'); nt.label='新約聖經 (27卷)';
+    j.books.forEach(b=>{
+      const opt=document.createElement('option');
+      opt.value=b.code;
+      opt.textContent=`${b.name} (${b.short})`;
+      if(b.code==='psa') opt.selected=true;
+      (b.testament==='OT'?ot:nt).appendChild(opt);
+    });
+    bookSel.appendChild(ot); bookSel.appendChild(nt);
+    const verSel=$('bibleVer');
+    verSel.innerHTML='';
+    j.versions.forEach(v=>{
+      const opt=document.createElement('option');
+      opt.value=v.id;
+      opt.textContent=v.name;
+      verSel.appendChild(opt);
+    });
+  }catch(e){}
+}
+
+function renderBiblePreview(data){
+  lastBibleData=data;
+  const badge=$('bibleVerseBadge');
+  badge.textContent=`${data.reference} · 共 ${data.verses.length} 節`;
+  const lines=data.verses.map(v=>v.textEn?`${v.verse}. ${v.text}\n    ${v.textEn}`:`${v.verse}. ${v.text}`);
+  $('biblePreview').textContent=`【${data.reference} · ${data.versionName}】\n`+lines.join('\n');
+  if(data.fallback){
+    setMsg(`網路無法連線，已自動切換至內建教會和合本：${data.reference}`);
+  }else{
+    setMsg(`已載入經文：${data.reference}（共 ${data.verses.length} 節，${data.versionName}）。`);
+  }
+}
+
+async function queryBibleByParams(params){
+  $('bibleSearchWrap').style.display='none';
+  setMsg('正在查詢聖經經文...');
+  try{
+    const qs=new URLSearchParams(params).toString();
+    const r=await fetch('/api/bible/query?'+qs);
+    const j=await r.json();
+    if(!j.ok){
+      setMsg('查詢失敗：'+j.error);
+      $('biblePreview').textContent='查詢失敗：'+j.error;
+      return false;
+    }
+    if(j.bookCode) $('bibleBook').value=j.bookCode;
+    if(j.chapter) $('bibleChap').value=j.chapter;
+    renderBiblePreview(j);
+    return true;
+  }catch(e){
+    setMsg('查詢發生錯誤：'+e.message);
+    return false;
+  }
+}
+
+async function runBibleQuick(){
+  const q=$('bibleQuick').value.trim();
+  if(!q) return;
+  const ver=$('bibleVer').value||'cuv_church';
+  // If contains a digit, try reference lookup first; otherwise search keyword
+  if(/\d/.test(q)){
+    const ok=await queryBibleByParams({ref:q,version:ver});
+    if(ok) return;
+  }
+  setMsg('正在搜尋聖經關鍵字「'+q+'」...');
+  try{
+    const r=await fetch('/api/bible/search?q='+encodeURIComponent(q));
+    const j=await r.json();
+    const wrap=$('bibleSearchWrap'), list=$('bibleSearchList'), cnt=$('bibleSearchCnt');
+    if(!j.ok || !j.results || j.results.length===0){
+      wrap.style.display='none';
+      setMsg('找不到包含「'+q+'」的經文。');
+      return;
+    }
+    cnt.textContent=j.count+' 筆';
+    list.innerHTML='';
+    j.results.forEach(v=>{
+      const div=document.createElement('div');
+      div.className='search-item';
+      div.innerHTML=`<strong>${v.bookName} ${v.chapter}:${v.verse}</strong>${v.text}`;
+      div.onclick=()=>{
+        $('bibleBook').value=v.bookCode;
+        $('bibleChap').value=v.chapter;
+        $('bibleSec').value=String(v.verse);
+        queryBibleByParams({book:v.bookCode,chap:v.chapter,sec:String(v.verse),version:$('bibleVer').value});
+      };
+      list.appendChild(div);
+    });
+    wrap.style.display='block';
+    setMsg(`找到 ${j.count} 筆包含「${q}」的經文，點擊即可選取。`);
+  }catch(e){
+    setMsg('搜尋錯誤：'+e.message);
+  }
+}
+$('btnBibleQuick').onclick=runBibleQuick;
+$('bibleQuick').addEventListener('keydown',e=>{ if(e.key==='Enter') runBibleQuick(); });
+$('btnBibleLoad').onclick=()=>{
+  queryBibleByParams({
+    book:$('bibleBook').value,
+    chap:$('bibleChap').value||'1',
+    sec:$('bibleSec').value.trim(),
+    version:$('bibleVer').value||'cuv_church'
+  });
+};
+
+function buildBibleSlides(){
+  if(!lastBibleData || !lastBibleData.verses || lastBibleData.verses.length===0){
+    alert('請先查詢或載入聖經經文！');
+    return null;
+  }
+  const per=$('biblePerSlide').value;
+  const fontSize=Math.max(16,Math.min(110,parseInt($('bibleFs').value,10)||38));
+  const showRef=$('bibleShowRef').checked;
+  const showNum=$('bibleShowNum').checked;
+  const addCover=$('bibleCover').checked;
+  const base=slides[cur];
+  const makeS=(text,fsize)=>({text,fs:fsize,bg:base.bg,tc:base.tc,wm:base.wm,wmMode:base.wmMode,wmScale:base.wmScale,wmOp:base.wmOp,wmDim:base.wmDim||0,txtShadow:!!base.txtShadow,saved:false});
+  const out=[];
+  if(addCover){
+    out.push(makeS(`今日經文\n${lastBibleData.reference}`, Math.min(64, fontSize+14)));
+  }
+
+  const verses=lastBibleData.verses;
+  const isBilingual=verses.some(v=>!!v.textEn);
+  const chunks=[];
+  if(per==='auto'){
+    let buf=[], len=0;
+    const maxChars=isBilingual?140:95;
+    const maxV=isBilingual?2:3;
+    verses.forEach(v=>{
+      const vLen=v.text.length+(v.textEn?v.textEn.length*0.6:0);
+      if(buf.length>0 && (len+vLen>maxChars || buf.length>=maxV)){
+        chunks.push(buf); buf=[]; len=0;
+      }
+      buf.push(v); len+=vLen;
+    });
+    if(buf.length) chunks.push(buf);
+  }else{
+    const n=Math.max(1,parseInt(per,10)||2);
+    for(let i=0;i<verses.length;i+=n) chunks.push(verses.slice(i,i+n));
+  }
+
+  chunks.forEach(ch=>{
+    const vStart=ch[0].verse, vEnd=ch[ch.length-1].verse;
+    const refHdr=vStart===vEnd?`${lastBibleData.bookName} ${lastBibleData.chapter}:${vStart}`:`${lastBibleData.bookName} ${lastBibleData.chapter}:${vStart}-${vEnd}`;
+    const body=ch.map(v=>{
+      const zh=(showNum?`${v.verse} `:'')+v.text;
+      return v.textEn?`${zh}\n${v.textEn}`:zh;
+    }).join(isBilingual?'\n\n':'\n');
+    const fullText=showRef?`${refHdr}\n\n${body}`:body;
+    out.push(makeS(fullText, fontSize));
+  });
+  return out;
+}
+
+$('btnBibleInsert').onclick=()=>{
+  const generated=buildBibleSlides();
+  if(!generated) return;
+  slides.splice(cur+1,0,...generated);
+  cur=cur+1;
+  loadCur(); scheduleDeckSave();
+  setMsg(`已插入 ${generated.length} 張聖經經文投影片（${lastBibleData.reference}）。`);
+};
+$('btnBibleReplace').onclick=()=>{
+  const generated=buildBibleSlides();
+  if(!generated) return;
+  slides=generated;
+  cur=0;
+  exportName.value=lastBibleData.reference.replace(/[:\s]+/g,'_');
+  loadCur(); scheduleDeckSave();
+  setMsg(`已產生 ${generated.length} 張聖經經文投影片，可直接匯出 PPTX 或 PDF。`);
+};
+
+// ===== CHURCH HYMNBOOK (1,250 HYMNS) & URL SCRAPER MODULE =====
+let selectedHymnMeta=null;
+let hymnSearchTimer=null;
+
+async function initHymnVolumes(){
+  try{
+    const r=await fetch('/api/hymns/volumes');
+    const j=await r.json();
+    if(!j.ok) return;
+    $('hymnTotalBadge').textContent=`${j.total} 首離線`;
+    const sel=$('hymnVol');
+    sel.innerHTML=`<option value="all">全部冊別 (${j.total})</option>`;
+    j.volumes.forEach(v=>{
+      const opt=document.createElement('option');
+      opt.value=v.id;
+      opt.textContent=`${v.label} (${v.count})`;
+      sel.appendChild(opt);
+    });
+    runHymnSearch();
+  }catch(e){}
+}
+
+async function runHymnSearch(){
+  const q=$('hymnQuery').value.trim();
+  const vol=$('hymnVol').value||'all';
+  try{
+    const r=await fetch(`/api/hymns/search?q=${encodeURIComponent(q)}&vol=${encodeURIComponent(vol)}&limit=60`);
+    const j=await r.json();
+    const list=$('hymnResultList');
+    if(!j.ok){ list.innerHTML='<div class="hint">載入失敗</div>'; return; }
+    $('hymnHitBadge').textContent=j.total>j.items.length?`顯示 ${j.items.length} / ${j.total} 首`:`共 ${j.total} 首`;
+    if(j.items.length===0){
+      list.innerHTML='<div class="hint">找不到符合的詩歌，請嘗試其他編號、歌名或歌詞關鍵字。</div>';
+      return;
+    }
+    list.innerHTML='';
+    j.items.forEach(it=>{
+      const div=document.createElement('div');
+      div.className='search-item';
+      const oldTag=it.oldRef?` <span style="color:#92400e;font-weight:600">[舊:${it.oldRef}]</span>`:'';
+      div.innerHTML=`<strong>${it.code}${oldTag} ${it.title}</strong><span style="color:#6b7280">${it.snippet||it.volumeLabel}</span>`;
+      div.onclick=()=>loadChurchHymn(it.id);
+      list.appendChild(div);
+    });
+  }catch(e){}
+}
+
+async function loadChurchHymn(id){
+  setMsg('正在載入詩歌歌詞...');
+  try{
+    const r=await fetch('/api/hymns/get?id='+encodeURIComponent(id));
+    const j=await r.json();
+    if(!j.ok){ setMsg('載入詩歌失敗：'+j.error); return; }
+    const h=j.hymn;
+    selectedHymnMeta=h;
+    const badge=$('hymnCodeBadge');
+    badge.style.display='inline-block';
+    badge.textContent=h.oldRef?`${h.code} (舊:${h.oldRef})`:h.code;
+    $('hymnTitle').value=h.title;
+    $('hymnText').value=$('hymnCleanCaret').checked?h.cleanLyrics:h.lyrics;
+    setMsg(`已載入教會詩歌：${h.code}《${h.title}》${h.section?' · '+h.section:''}。`);
+  }catch(e){
+    setMsg('載入詩歌錯誤：'+e.message);
+  }
+}
+
+$('hymnVol').onchange=runHymnSearch;
+$('hymnQuery').addEventListener('input',()=>{
+  clearTimeout(hymnSearchTimer);
+  hymnSearchTimer=setTimeout(runHymnSearch,150);
+});
+$('hymnCleanCaret').onchange=()=>{
+  if(selectedHymnMeta){
+    $('hymnText').value=$('hymnCleanCaret').checked?selectedHymnMeta.cleanLyrics:selectedHymnMeta.lyrics;
+  }
+};
+
+$('btnFetchUrl').onclick=async()=>{
+  const u=$('hymnUrl').value.trim();
+  if(!u){ alert('請先貼上教會或詩歌網頁網址'); return; }
+  const btn=$('btnFetchUrl');
+  btn.disabled=true; btn.textContent='抓取中...';
+  setMsg('正在從網頁擷取歌詞內容...');
+  try{
+    const r=await fetch('/api/fetch-url',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:u})
+    });
+    const j=await r.json();
+    if(!j.ok){
+      setMsg('抓取失敗：'+j.error);
+      alert('抓取失敗：'+j.error);
+    }else{
+      selectedHymnMeta=null;
+      $('hymnCodeBadge').style.display='none';
+      if(j.page.title) $('hymnTitle').value=j.page.title;
+      $('hymnText').value=j.page.text;
+      setMsg(`已成功擷取網頁文字（共 ${j.page.lines} 行），可微調後一鍵分頁產生投影片。`);
+    }
+  }catch(err){
+    setMsg('抓取發生錯誤：'+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent='抓取';
+  }
+};
+
+const VERSE_START_RE=/^(\d+[\.\、\s]|副歌|副[:：]|（副）|\(副\)|\[副\]|Chorus|Bridge|Verse|Coda|尾聲|前奏|間奏)/i;
+const CREDIT_LINE_RE=/^(詞|曲|作詞|作曲|詞、曲|詞曲|原詞|譯詞|編曲|調寄|參考經文|出處|版權)[：:]/;
+
+function splitSmartHymn(raw, maxPerSlide){
+  const allLines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  let credits=[];
+  let bodyLines=[];
+  // Pull leading credit lines (e.g. 詞、曲：梁偉強) for cover slide
+  let i=0;
+  while(i<allLines.length && i<3 && CREDIT_LINE_RE.test(allLines[i])){
+    credits.push(allLines[i]);
+    i++;
+  }
+  bodyLines=allLines.slice(i);
+
+  // Group lines into stanzas by verse markers (1., 2., 副歌...)
+  const stanzas=[];
+  let curStanza=[];
+  for(const ln of bodyLines){
+    if(curStanza.length>0 && VERSE_START_RE.test(ln)){
+      stanzas.push(curStanza);
+      curStanza=[];
+    }
+    curStanza.push(ln);
+  }
+  if(curStanza.length) stanzas.push(curStanza);
+
+  // Split any stanza longer than maxPerSlide evenly so no orphan 1-line slide appears
+  const slidesText=[];
+  for(const st of stanzas){
+    if(st.length<=maxPerSlide){
+      slidesText.push(st.join('\n'));
+    }else{
+      const numPages=Math.ceil(st.length/maxPerSlide);
+      const baseSize=Math.floor(st.length/numPages);
+      const extra=st.length%numPages;
+      let idx=0;
+      for(let p=0;p<numPages;p++){
+        const take=baseSize+(p<extra?1:0);
+        slidesText.push(st.slice(idx,idx+take).join('\n'));
+        idx+=take;
+      }
+    }
+  }
+  return {credits, chunks:slidesText};
+}
+
+function buildHymnSlides(){
+  let raw=$('hymnText').value.replace(/\r\n/g,'\n').trim();
+  if(!raw){ alert('請先點選教會詩歌或貼上歌詞！'); return null; }
+  if($('hymnCleanCaret').checked) raw=raw.replace(/\^/g,'');
+  const title=$('hymnTitle').value.trim();
+  const mode=$('hymnSplit').value;
+  const fontSize=Math.max(16,Math.min(110,parseInt($('hymnFs').value,10)||44));
+  const addCover=$('hymnCover').checked;
+  const showHeader=$('hymnHeader').checked;
+  const base=slides[cur];
+  const makeS=(text,fsize)=>({text,fs:fsize,bg:base.bg,tc:base.tc,wm:base.wm,wmMode:base.wmMode,wmScale:base.wmScale,wmOp:base.wmOp,wmDim:base.wmDim||0,txtShadow:!!base.txtShadow,saved:false});
+
+  let credits=[];
+  let chunks=[];
+  if(mode.startsWith('smart')){
+    const maxL=parseInt(mode.replace('smart',''),10)||4;
+    const res=splitSmartHymn(raw, maxL);
+    credits=res.credits;
+    chunks=res.chunks;
+  }else if(mode==='blank'){
+    chunks=raw.split(/\n\s*\n+/).map(p=>p.trim()).filter(Boolean);
+  }else{
+    const n=Math.max(1,parseInt(mode.replace('fixed',''),10)||4);
+    const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+    for(let i=0;i<lines.length;i+=n) chunks.push(lines.slice(i,i+n).join('\n'));
+  }
+
+  const out=[];
+  if(addCover && (title || (selectedHymnMeta && selectedHymnMeta.code))){
+    const parts=[];
+    if(selectedHymnMeta && selectedHymnMeta.code){
+      parts.push(selectedHymnMeta.oldRef?`${selectedHymnMeta.code}（舊 ${selectedHymnMeta.oldRef}）`:selectedHymnMeta.code);
+    }
+    if(title) parts.push(title);
+    if(credits.length) parts.push('\n'+credits.join('\n'));
+    out.push(makeS(parts.join('\n'), Math.min(64, fontSize+10)));
+  }
+
+  const hdrPrefix=(selectedHymnMeta && selectedHymnMeta.code && title)?`${selectedHymnMeta.code} ${title}`:title;
+  chunks.forEach(chunk=>{
+    const body=(showHeader && hdrPrefix)?`${hdrPrefix}\n\n${chunk}`:chunk;
+    out.push(makeS(body, fontSize));
+  });
+  return out;
+}
+
+$('btnHymnInsert').onclick=()=>{
+  const generated=buildHymnSlides();
+  if(!generated) return;
+  slides.splice(cur+1,0,...generated);
+  cur=cur+1;
+  loadCur(); scheduleDeckSave();
+  setMsg(`已插入 ${generated.length} 張詩歌投影片。`);
+};
+$('btnHymnReplace').onclick=()=>{
+  const generated=buildHymnSlides();
+  if(!generated) return;
+  slides=generated;
+  cur=0;
+  const codePref=selectedHymnMeta&&selectedHymnMeta.code?selectedHymnMeta.code+'_':'';
+  if($('hymnTitle').value.trim()) exportName.value=codePref+$('hymnTitle').value.trim();
+  loadCur(); scheduleDeckSave();
+  setMsg(`已產生 ${generated.length} 張詩歌投影片，可直接匯出 PPTX 或 PDF。`);
+};
+
+// ===== PPTX EXPORT (with accurate watermark aspect ratio) =====
+function getImageMeta(dataUrl){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve({w:img.naturalWidth||16,h:img.naturalHeight||9});
+    img.onerror=()=>resolve({w:16,h:9});
+    img.src=dataUrl;
+  });
+}
+
+function safeFileName(ext){
+  const raw=(exportName.value||'slides').trim().replace(/[\\/:*?"<>|]+/g,'_');
+  return (raw||'slides')+'.'+ext;
+}
+
+$('btnPpt').onclick=async()=>{
+  const btn=$('btnPpt');
+  btn.disabled=true;
+  setMsg('正在產生 PPTX 簡報檔...');
+  try{
+    const p=new PptxGenJS();
+    p.layout='LAYOUT_16x9'; // 10 x 5.625 inches
+    const W=10, H=5.625;
+    for(const s of slides){
+      const sl=p.addSlide();
+      sl.background={color:s.bg.replace('#','')};
+      if(s.wm){
+        const meta=await getImageMeta(s.wm);
+        const imgAR=meta.w/meta.h, slideAR=W/H;
+        let iw=W, ih=H;
+        if(s.wmMode==='cover'){
+          if(imgAR>slideAR){ ih=H; iw=H*imgAR; }else{ iw=W; ih=W/imgAR; }
+        }else if(s.wmMode==='scale'){
+          iw=W*(s.wmScale/100);
+          ih=iw/imgAR;
+        }else{ // contain
+          if(imgAR>slideAR){ iw=W; ih=W/imgAR; }else{ ih=H; iw=H*imgAR; }
+        }
+        sl.addImage({
+          data:s.wm,
+          x:(W-iw)/2,
+          y:(H-ih)/2,
+          w:iw,
+          h:ih,
+          transparency:Math.max(0,Math.min(100,100-s.wmOp))
+        });
+        const dim=Number(s.wmDim)||0;
+        if(dim>0){
+          sl.addShape(p.ShapeType.rect,{
+            x:0, y:0, w:W, h:H,
+            fill:{color:'000000',transparency:Math.max(0,Math.min(100,100-dim))},
+            line:{type:'none'}
+          });
+        }
+      }
+      const txtOpts={
+        x:0.6, y:0.45, w:8.8, h:4.725,
+        align:'center',
+        valign:'middle',
+        fontSize:Math.round(s.fs*0.75),
+        color:s.tc.replace('#',''),
+        fontFace:'Microsoft JhengHei',
+        lineSpacingMultiple:1.25
+      };
+      if(s.txtShadow){
+        txtOpts.shadow={type:'outer',color:'000000',blur:6,offset:2,angle:45,opacity:0.75};
+      }
+      sl.addText(s.text,txtOpts);
+    }
+    const fn=safeFileName('pptx');
+    await p.writeFile({fileName:fn});
+    setMsg(`已匯出 PPTX：${fn}（共 ${slides.length} 張投影片）。`);
+  }catch(err){
+    setMsg('PPTX 匯出失敗：'+err.message);
+    alert('PPTX 匯出失敗：'+err.message);
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+// ===== PDF EXPORT =====
+$('btnPdf').onclick=async()=>{
+  const btn=$('btnPdf');
+  btn.disabled=true;
+  setMsg('正在產生多頁高清 PDF...');
+  try{
+    const {jsPDF}=window.jspdf;
+    let pdf=null;
+    const bak=cur;
+    for(let i=0;i<slides.length;i++){
+      setMsg(`正在繪製 PDF 第 ${i+1} / ${slides.length} 頁...`);
+      applyStage(slides[i]);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const c=await html2canvas(stage,{scale:2,backgroundColor:slides[i].bg,useCORS:true});
+      const img=c.toDataURL('image/jpeg',0.95);
+      if(!pdf) pdf=new jsPDF({orientation:'landscape',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling']});
+      else pdf.addPage([c.width,c.height],'landscape');
+      pdf.addImage(img,'JPEG',0,0,c.width,c.height);
+    }
+    applyStage(slides[bak]);
+    if(pdf){
+      const fn=safeFileName('pdf');
+      pdf.save(fn);
+      setMsg(`已匯出 PDF：${fn}（共 ${slides.length} 頁）。`);
+    }
+  }catch(err){
+    setMsg('PDF 匯出失敗：'+err.message);
+    alert('PDF 匯出失敗：'+err.message);
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+// ===== FULLSCREEN PRESENTER =====
+const presentOverlay=$('presentOverlay');
+function renderPresent(){
+  applySlideToEl(slides[cur], $('presentStage'), $('presentTxt'), $('presentWm'), $('presentScrim'));
+  $('presInfo').textContent=`${cur+1} / ${slides.length}`;
+}
+function openPresent(){
+  presentOverlay.classList.add('open');
+  renderPresent();
+  if(presentOverlay.requestFullscreen){
+    presentOverlay.requestFullscreen().catch(()=>{});
+  }
+}
+function closePresent(){
+  presentOverlay.classList.remove('open');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  loadCur();
+}
+$('btnPresent').onclick=openPresent;
+$('presClose').onclick=closePresent;
+$('presPrev').onclick=()=>{ if(cur>0){cur--;renderPresent();} };
+$('presNext').onclick=()=>{ if(cur<slides.length-1){cur++;renderPresent();} };
+document.addEventListener('keydown',e=>{
+  if(!presentOverlay.classList.contains('open')) return;
+  if(e.key==='Escape') closePresent();
+  else if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); if(cur<slides.length-1){cur++;renderPresent();} }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(cur>0){cur--;renderPresent();} }
+});
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement && presentOverlay.classList.contains('open')){
+    presentOverlay.classList.remove('open');
+    loadCur();
+  }
+});
+
+// Quit app cleanly
+$('btnQuit').onclick=async()=>{
+  if(!confirm('確定要關閉「投影片工作室」？目前的投影片已自動存檔於本機。')) return;
+  try{ await fetch('/api/shutdown',{method:'POST'}); }catch(e){}
+  window.close();
+  document.body.innerHTML='<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;color:#4b5563">程式已安全關閉，您可以關閉此視窗。</div>';
+};
+
+// Startup initialization
+(async function boot(){
+  try{
+    const h=await fetch('/api/health').then(r=>r.json());
+    if(h.ok && h.dataDir) $('dataDirHint').textContent='本機資料夾：'+h.dataDir;
+  }catch(e){}
+  try{
+    const d=await fetch('/api/deck').then(r=>r.json());
+    if(d.ok && d.deck && Array.isArray(d.deck.slides) && d.deck.slides.length>0){
+      slides=d.deck.slides;
+      cur=Math.min(slides.length-1, Math.max(0, d.deck.cur||0));
+      if(d.deck.exportName) exportName.value=d.deck.exportName;
+    }
+  }catch(e){}
+  loadCur();
+  initBibleMeta();
+  initHymnVolumes();
+})();
+</script>
+</body>
+</html>

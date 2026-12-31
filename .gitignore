@@ -1,0 +1,6 @@
+.DS_Store
+/data/
+/dist/data/
+*.log
+church-slide-studio-mac
+church-slide-preview
